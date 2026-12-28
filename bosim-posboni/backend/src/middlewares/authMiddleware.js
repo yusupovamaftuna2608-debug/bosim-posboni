@@ -18,3 +18,17 @@ export const protect = (req, res, next) => {
     return res.status(401).json({ message: "Token yaroqsiz yoki muddati o‘tgan" });
   }
 };
+
+export const authorize = (...roles) => {
+  return (req, res, next) => {
+    if (!req.user || !req.user.role) {
+      return res.status(401).json({ message: "Rol aniqlanmadi" });
+    }
+
+    if (!roles.includes(req.user.role)) {
+      return res.status(403).json({ message: "Bu amal uchun ruxsat yo‘q" });
+    }
+
+    next();
+  };
+};

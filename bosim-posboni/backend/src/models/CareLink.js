@@ -2,27 +2,33 @@ import mongoose from 'mongoose';
 
 const careLinkSchema = new mongoose.Schema(
   {
-    patientId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'User',
-      required: true,
+    patientId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    linkedUserId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+
+    // Bog‘langan shaxsning roli
+    relationRole: {
+      type: String,
+      enum: ['caregiver', 'doctor'],
+      default: 'caregiver',
       index: true,
     },
-    caregiverId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'User',
-      default: null,
-    },
-    inviteCode: {
+
+    status: {
       type: String,
-      required: true,
-      unique: true,
-      trim: true,
+      enum: ['pending', 'active', 'revoked'],
+      default: 'pending',
     },
-    relation: { type: String, trim: true, default: 'Oila a’zosi' },
-    approved: { type: Boolean, default: false },
+
+    permissions: {
+      canViewReadings: { type: Boolean, default: true },
+      canAddReadings: { type: Boolean, default: true },
+      canManageMedications: { type: Boolean, default: false }, // doctor uchun true qilish mumkin
+      canReceiveSos: { type: Boolean, default: true },
+    },
   },
   { timestamps: true }
 );
 
-export const CareLink = mongoose.model('CareLink', careLinkSchema);
+careLinkSchema.index({ patientId: 1, linkedUserId: 1, relationRole: 1 }, { unique: true });
+
+export default mongoose.model('CareLink', careLinkSchema);

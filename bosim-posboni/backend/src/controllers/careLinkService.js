@@ -1,6 +1,6 @@
 import crypto from 'crypto';
-import { CareLink } from '../models/CareLink.js';
-import { Reading } from '../models/Reading.js';
+import  CareLink  from '../models/CareLink.js';
+import  Reading  from '../models/Reading.js';
 
 export const createInviteCode = async (patientId, relation) => {
   const inviteCode = crypto.randomBytes(3).toString('hex').toUpperCase(); // masalan: "9A4F12"

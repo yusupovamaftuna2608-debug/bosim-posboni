@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { linkTelegram, updateThresholds } from '../controllers/userController.js';
 import { protect } from '../middlewares/authMiddleware.js';
-router.patch('/telegram', linkTelegram);
+
 
 const router = Router();
 

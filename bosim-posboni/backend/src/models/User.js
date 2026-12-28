@@ -1,47 +1,40 @@
-import mongoose from "mongoose";
+import mongoose from 'mongoose';
 
 const userSchema = new mongoose.Schema(
   {
-    name: {
-      type: String,
-      required: true,
-      trim: true,
-    },
-    email: {
-      type: String,
-      required: true,
-      unique: true,
-      lowercase: true,
-      trim: true,
-    },
-    password: {
-      type: String,
-      required: true,
-    },
+    name: { type: String, required: true, trim: true },
+    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    password: { type: String, required: true },
+
+    // Rollar: bemor, yaqin, shifokor
     role: {
       type: String,
-      enum: ["patient", "caregiver", "admin"],
-      default: "patient",
+      enum: ['patient', 'caregiver', 'doctor'],
+      default: 'patient',
+      index: true,
     },
-    alertThresholds: {
-      systolicHigh: {
-        type: Number,
-        default: 140,
-      },
-      diastolicHigh: {
-        type: Number,
-        default: 90,
-      },
-      pulseHigh: {
-        type: Number,
-        default: 100,
-      },
+
+    // Telegram integratsiyasi
+    telegramChatId: { type: String, default: null, index: true },
+    telegramUsername: { type: String, default: null },
+
+    // Faqat doctor roli uchun foydali maydonlar
+    doctorInfo: {
+      specialization: { type: String, default: '' },
+      clinic: { type: String, default: '' },
+      licenseNumber: { type: String, default: '' },
+      isVerified: { type: Boolean, default: false },
+    },
+
+    // Bosim chegaralari (bemor uchun)
+    thresholds: {
+      systolicHigh: { type: Number, default: 140 },
+      diastolicHigh: { type: Number, default: 90 },
+      systolicCritical: { type: Number, default: 180 },
+      diastolicCritical: { type: Number, default: 120 },
     },
   },
-  {
-    timestamps: true,
-  }
+  { timestamps: true }
 );
 
-export const User = mongoose.model("User", userSchema);
-export default User;
+export default mongoose.model('User', userSchema);
