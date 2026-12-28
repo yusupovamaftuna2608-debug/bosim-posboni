@@ -9,6 +9,8 @@ import careLinkRoutes from "./routes/careLinkRoutes.js";
 import medicationRoutes from "./routes/medicationRoutes.js";
 import { initBot } from "./bot/bot.js";
 
+
+initBot();
 const app = express();
 const PORT = process.env.PORT || 5000;
 

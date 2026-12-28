@@ -209,5 +209,41 @@ export function initBot() {
     console.error('Telegram bot xatosi:', err.message);
   });
 
+  bot.command('sos', async (ctx) => {
+  try {
+    const user = await getUserByChatId(ctx.chat.id);
+    if (!user) {
+      return ctx.reply(`Avval akkauntingizni saytda ulang. Sizning Chat ID: ${ctx.chat.id}`);
+    }
+
+    const recipients = await getAlertRecipients(user._id);
+    console.log('SOS bosildi:', user.name, '| Qabul qiluvchilar:', recipients.length);
+
+    if (!recipients.length) {
+      return ctx.reply(
+        'Sizga biriktirilgan (va Telegram ID ulangan) yaqin yoki shifokor topilmadi. Avval /yaqin email@gmail.com qiling.'
+      );
+    }
+
+    let sent = 0;
+    for (const r of recipients) {
+      try {
+        await bot.telegram.sendMessage(
+          r.telegramChatId,
+          `🆘 SOS CHAQIRUV! ${user.name} yordam so‘ramoqda. Tez yordam: 103.`
+        );
+        sent++;
+      } catch (err) {
+        console.error(`${r.name} ga yuborishda xato:`, err.message);
+      }
+    }
+
+    return ctx.reply(`SOS xabari ${sent} ta yaqin/shifokorga yuborildi. Zarurat bo‘lsa 103 ga qo‘ng‘iroq qiling.`);
+  } catch (err) {
+    console.error('/sos umumiy xato:', err.message);
+    return ctx.reply('SOS yuborishda texnik xato yuz berdi.');
+  }
+});
+
   return bot;
 }
